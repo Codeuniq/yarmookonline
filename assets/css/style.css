@@ -13,7 +13,7 @@ body {
   background: #fff;
   top: 0 !important;
   color: #666666;
-  font-family: "Open Sans", sans-serif;
+  font-family: "Emirates Bold" !important;
 }
 
 a {
@@ -586,6 +586,7 @@ body.mobile-nav-active #mobile-nav-toggle {
   font-weight: 700;
   position: relative;
   padding-bottom: 15px;
+  font-family: "Emirates Bold" !important;
 }
 
 .section-header h3::before {
@@ -614,6 +615,7 @@ body.mobile-nav-active #mobile-nav-toggle {
   text-align: center;
   padding-bottom: 30px;
   color: #333;
+  font-family: "Emirates Bold" !important;
 }
 
 /* Section with background
