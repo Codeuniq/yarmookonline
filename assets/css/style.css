@@ -3882,6 +3882,7 @@ div#goog-gt-tt {
   color: #fff;
   font-size: 34px;
   font-weight: 600;
+  font-family: "Emirates Bold" !important;
 }
 
 @media (min-width: 992px) {
