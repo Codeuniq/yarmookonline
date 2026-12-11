@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rope Photo Carousel</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #fff;
+            font-family: Arial, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .rope-gallery {
+            width: 100%;
+            padding: 65px 0 85px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .gallery-heading {
+            text-align: center;
+            margin-bottom: 55px;
+        }
+
+        .gallery-heading span {
+            color: #ae8059;
+            font-size: 11px;
+            letter-spacing: 5px;
+        }
+
+        .gallery-heading h2 {
+            font-family: Georgia, serif;
+            font-size: clamp(34px, 5vw, 55px);
+            font-weight: 400;
+            margin-top: 13px;
+            color: #222;
+        }
+
+        .gallery-heading em {
+            color: #b28c68;
+        }
+
+        .gallery-heading p {
+            font-size: 13px;
+            color: #999;
+            margin-top: 12px;
+        }
+
+        /* CAROUSEL */
+
+        .carousel-window {
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            padding: 0 0 50px;
+            cursor: default;
+            user-select: none;
+        }
+
+        .carousel-track {
+            display: flex;
+            width: max-content;
+            will-change: transform;
+        }
+
+        .rope-group {
+            position: relative;
+            display: flex;
+            flex-shrink: 0;
+            width: max-content;
+            padding: 0 35px;
+            align-items: flex-start;
+        }
+
+        /* CURVED ROPE */
+
+        .rope-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 125px;
+            overflow: visible;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .rope-shadow {
+            fill: none;
+            stroke: #777;
+            stroke-width: 4;
+            opacity: .12;
+        }
+
+        .rope-main {
+            fill: none;
+            stroke: #b5a58d;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+        }
+
+        .rope-highlight {
+            fill: none;
+            stroke: #eee0c8;
+            stroke-width: 1;
+            stroke-dasharray: 3 4;
+        }
+
+        /* HANGING PHOTOS */
+
+        .rope-item {
+            flex: 0 0 205px;
+            width: 205px;
+            margin: 0 14px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hanging-object {
+            position: relative;
+            transform-origin: 50% 0;
+            will-change: transform;
+        }
+
+        .rope-string {
+            position: absolute;
+            left: 50%;
+            top: -38px;
+            height: 38px;
+            width: 2px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg,
+                    #a89a83,
+                    #ead8b9,
+                    #a89a83);
+        }
+
+        /* WOODEN CLOTHESPIN */
+
+        .clothespin {
+            position: absolute;
+            top: -9px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 20px;
+            border-radius: 3px;
+            background: linear-gradient(90deg,
+                    #a34d37,
+                    #d48765,
+                    #a34d37);
+            box-shadow: 0 2px 5px #0003;
+            z-index: 5;
+        }
+
+        .clothespin::before {
+            content: "";
+            position: absolute;
+            top: -5px;
+            left: 3px;
+            width: 7px;
+            height: 6px;
+            border: 1px solid #a34d37;
+            border-bottom: 0;
+            border-radius: 6px 6px 0 0;
+        }
+
+        /* IMAGE CARD */
+
+        .photo-card {
+            width: 205px;
+            height: 225px;
+            overflow: hidden;
+            position: relative;
+            border-radius: 15px;
+            background: #eee;
+            box-shadow: 0 8px 22px #00000018;
+            cursor: pointer;
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none;
+            transition: transform .7s ease;
+        }
+
+        .photo-card:hover img {
+            transform: scale(1.06);
+        }
+
+        /* IMAGE CAPTION */
+
+        .photo-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 40px 13px 14px;
+            color: #fff;
+            background: linear-gradient(transparent,
+                    rgba(0, 0, 0, .65));
+        }
+
+        .photo-caption h3 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .photo-caption p {
+            font-size: 11px;
+        }
+
+        /* IMAGE POPUP */
+
+        .photo-popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .9);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+        }
+
+        .photo-popup.open {
+            display: flex;
+        }
+
+        .photo-popup img {
+            max-width: 90vw;
+            max-height: 85vh;
+            border-radius: 10px;
+            object-fit: contain;
+        }
+
+        .popup-close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            border: 0;
+            background: none;
+            color: white;
+            font-size: 36px;
+            cursor: pointer;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 768px) {
+
+            .rope-gallery {
+                padding: 50px 0 65px;
+            }
+
+            .gallery-heading {
+                margin-bottom: 40px;
+            }
+
+            .rope-group {
+                padding: 0 22px;
+            }
+
+            .rope-item {
+                flex-basis: 165px;
+                width: 165px;
+                margin: 0 10px;
+            }
+
+            .photo-card {
+                width: 175px;
+                height: 222px;
+                border-radius: 12px;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            .hanging-object {
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <section class="rope-gallery">
+
+        <div class="gallery-heading">
+            <span>YARMOOK COLLECTION</span>
+            <h2>Elegance <em>In Every Thread.</em></h2>
+            <p>Experience the beauty of authentic Arabic fashion.</p>
+        </div>
+
+        <div class="carousel-window" id="carouselWindow">
+
+            <div class="carousel-track" id="carouselTrack">
+
+                <div class="rope-group" id="ropeGroup">
+
+                    <!-- IMAGE 1 -->
+                    <div class="rope-item">
+                        <div class="hanging-object">
+                            <div class="rope-string"></div>
+                            <div class="clothespin"></div>
+
+                            <div class="photo-card">
+                                <img src="assets/img/product/kandura/5.webp" alt="Food">
+                                <!-- <div class="photo-caption">
+                                    <h3>Golden Cut</h3>
+                                    <p>Sweet moments</p>
+                                </div> -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IMAGE 2 -->
+                    <div class="rope-item">
+                        <div class="hanging-object">
+                            <div class="rope-string"></div>
+                            <div class="clothespin"></div>
+
+                            <div class="photo-card">
+                                <img src="assets/img/product/bisht/2.webp" alt="Portrait">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IMAGE 3 -->
+                    <div class="rope-item">
+                        <div class="hanging-object">
+                            <div class="rope-string"></div>
+                            <div class="clothespin"></div>
+
+                            <div class="photo-card">
+                                <img src="assets/img/product/cap/3.webp" alt="Fashion">
+                                <!-- <div class="photo-caption">
+                                    <h3>Street Style</h3>
+                                    <p>Fashion and creativity</p>
+                                </div> -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IMAGE 4 -->
+                    <div class="rope-item">
+                        <div class="hanging-object">
+                            <div class="rope-string"></div>
+                            <div class="clothespin"></div>
+
+                            <div class="photo-card">
+                                <img src="assets/img/product/hajj/1.webp" alt="Shopping">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IMAGE 5 -->
+                    <div class="rope-item">
+                        <div class="hanging-object">
+                            <div class="rope-string"></div>
+                            <div class="clothespin"></div>
+
+                            <div class="photo-card">
+                                <img src="assets/img/product/jalabiya/1.webp" alt="Portrait">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IMAGE 6 -->
+                    <div class="rope-item">
+                        <div class="hanging-object">
+                            <div class="rope-string"></div>
+                            <div class="clothespin"></div>
+
+                            <div class="photo-card">
+                                <img src="assets/img/product/mat/3.webp" alt="Fashion">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IMAGE 7 -->
+                    <div class="rope-item">
+                        <div class="hanging-object">
+                            <div class="rope-string"></div>
+                            <div class="clothespin"></div>
+
+                            <div class="photo-card">
+                                <img src="assets/img/product/qathra/1.webp" alt="Fashion">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IMAGE 8 -->
+                    <div class="rope-item">
+                        <div class="hanging-object">
+                            <div class="rope-string"></div>
+                            <div class="clothespin"></div>
+
+                            <div class="photo-card">
+                                <img src="assets/img/product/shawl/3.webp" alt="Fashion">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <!-- IMAGE POPUP -->
+
+    <div class="photo-popup" id="photoPopup">
+        <button class="popup-close" id="popupClose" aria-label="Close">&times;</button>
+        <img src="" id="popupImage" alt="Expanded photo">
+    </div>
+
+    <script>
+        const track = document.getElementById("carouselTrack");
+        const original = document.getElementById("ropeGroup");
+
+        let position = 0;
+        let autoSpeed = 0.55;
+        let groupWidth = 0;
+        let lastTime = 0;
+        let animationFrame = null;
+
+        // BUILD CURVED ROPE
+
+        function buildRope() {
+
+            original.querySelectorAll(".rope-svg")
+                .forEach(el => el.remove());
+
+            groupWidth = original.getBoundingClientRect().width;
+
+            const ns = "http://www.w3.org/2000/svg";
+
+            const svg = document.createElementNS(ns, "svg");
+
+            svg.setAttribute("viewBox", `0 0 ${groupWidth} 125`);
+            svg.setAttribute("preserveAspectRatio", "none");
+            svg.classList.add("rope-svg");
+
+            const curve = `M 0 25 Q ${groupWidth / 2} 110 ${groupWidth} 25`;
+
+            ["rope-shadow", "rope-main", "rope-highlight"].forEach(cls => {
+
+                const path = document.createElementNS(ns, "path");
+
+                path.setAttribute("d", curve);
+                path.classList.add(cls);
+
+                svg.appendChild(path);
+            });
+
+            original.prepend(svg);
+
+            // ALIGN PHOTOS WITH ROPE
+
+            const items = [...original.querySelectorAll(".rope-item")];
+
+            items.forEach((item, index) => {
+
+                const x = item.offsetLeft + item.offsetWidth / 2;
+                const t = x / groupWidth;
+
+                const y =
+                    (1 - t) * (1 - t) * 25 +
+                    2 * (1 - t) * t * 110 +
+                    t * t * 25;
+
+                const slope =
+                    (2 * (1 - t) * (110 - 25) +
+                        2 * t * (25 - 110)) / groupWidth;
+
+                const angle = Math.atan(slope) * 180 / Math.PI;
+
+                item.style.marginTop = (y + 38) + "px";
+
+                const object = item.querySelector(".hanging-object");
+
+                // Each photo follows the rope's angle
+                object.style.transform = `rotate(${angle}deg)`;
+
+                // Gentle independent swinging
+                object.animate(
+                    [
+                        { rotate: "-1.5deg" },
+                        { rotate: "1.5deg" }
+                    ],
+                    {
+                        duration: 4000 + index * 250,
+                        iterations: Infinity,
+                        direction: "alternate",
+                        easing: "ease-in-out",
+                        delay: -index * 500
+                    }
+                );
+            });
+        }
+
+        // DUPLICATE COMPLETE ROPE GROUP
+
+        function createLoop() {
+
+            track.querySelectorAll(".rope-group:not(#ropeGroup)")
+                .forEach(el => el.remove());
+
+            const clone = original.cloneNode(true);
+
+            clone.removeAttribute("id");
+            clone.setAttribute("aria-hidden", "true");
+
+            // Disable click interaction on duplicated images
+            clone.querySelectorAll(".photo-card").forEach(card => {
+                card.style.cursor = "default";
+            });
+
+            track.appendChild(clone);
+        }
+
+        // INFINITE AUTO SCROLL
+
+        function animate(time) {
+
+            if (!lastTime) lastTime = time;
+
+            const delta = Math.min((time - lastTime) / 16.67, 2);
+
+            lastTime = time;
+
+            position -= autoSpeed * delta;
+
+            if (groupWidth > 0) {
+                if (position <= -groupWidth) {
+                    position += groupWidth;
+                }
+            }
+
+            track.style.transform =
+                `translate3d(${position}px, 0, 0)`;
+
+            animationFrame = requestAnimationFrame(animate);
+        }
+
+        // PHOTO POPUP
+
+        const popup = document.getElementById("photoPopup");
+        const popupImage = document.getElementById("popupImage");
+
+        original.addEventListener("click", event => {
+
+            const card = event.target.closest(".photo-card");
+
+            if (!card) return;
+
+            const img = card.querySelector("img");
+
+            popupImage.src = img.src;
+
+            popup.classList.add("open");
+
+            document.body.style.overflow = "hidden";
+        });
+
+        // CLOSE POPUP
+
+        function closePopup() {
+
+            popup.classList.remove("open");
+
+            document.body.style.overflow = "";
+        }
+
+        document.getElementById("popupClose")
+            .addEventListener("click", closePopup);
+
+        popup.addEventListener("click", event => {
+
+            if (event.target === popup) {
+                closePopup();
+            }
+        });
+
+        document.addEventListener("keydown", event => {
+
+            if (event.key === "Escape") {
+                closePopup();
+            }
+        });
+
+        // INITIALISE
+
+        function initialise() {
+
+            buildRope();
+
+            createLoop();
+
+            position = 0;
+        }
+
+        // WAIT FOR IMAGES AND LAYOUT
+
+        if (document.readyState === "complete") {
+            initialise();
+        } else {
+            window.addEventListener("load", initialise, { once: true });
+        }
+
+        // RESPONSIVE RECALCULATION
+
+        let resizeTimer;
+
+        window.addEventListener("resize", () => {
+
+            clearTimeout(resizeTimer);
+
+            resizeTimer = setTimeout(() => {
+
+                initialise();
+
+            }, 300);
+        });
+
+        // START AUTOMATIC MOVEMENT
+
+        animationFrame = requestAnimationFrame(animate);
+
+    </script>
+
+</body>
+
+</html>
