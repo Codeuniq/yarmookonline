@@ -3913,8 +3913,8 @@ div#goog-gt-tt {
 #olvane.ay-olvane-section {
   display: block;
   width: 100%;
-  height: 100vh;
-  height: 100svh;
+  /* height: 100vh;
+  height: 100svh; */
   min-height: 620px;
   margin: 0;
   padding: 0;
