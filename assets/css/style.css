@@ -672,13 +672,13 @@ body.mobile-nav-active #mobile-nav-toggle {
 --------------------------------*/
 
 #about {
-  background: url("../img/background.webp") center top no-repeat fixed;
+  background: url("../img/background.png") center top no-repeat fixed;
   background-size: cover;
   padding: 60px 0 40px 0;
   position: relative;
 }
 
-#about::before {
+/* #about::before {
   content: '';
   position: absolute;
   left: 0;
@@ -687,7 +687,7 @@ body.mobile-nav-active #mobile-nav-toggle {
   bottom: 0;
   background: rgba(255, 255, 255, 0.92);
   z-index: 9;
-}
+} */
 
 #about .container {
   position: relative;
